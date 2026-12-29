@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TokenShield self-hosted AI gateway console">
+  <title>TokenShield | Gateway Console</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/console.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <a href="/" class="brand"><span class="mark" aria-hidden="true">T</span> TokenShield</a>
+    <span class="tag" id="health">Checking gateway</span>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">Gateway console</p>
+      <h1>Control what goes to your AI providers.</h1>
+      <p>Inspect cache behavior, privacy controls, and upstream routing from one place.</p>
+    </div>
+    <section class="kpis" aria-label="Gateway metrics">
+      <article><p>Requests</p><strong id="requests">—</strong></article>
+      <article><p>Cache hits</p><strong id="cache_hits">—</strong></article>
+      <article><p>Redactions</p><strong id="pii_redactions">—</strong></article>
+      <article><p>Failovers</p><strong id="failovers">—</strong></article>
+      <article><p>Estimated savings</p><strong id="estimated_cost_saved_usd">—</strong></article>
+    </section>
+    <section class="workspace">
+      <form id="tester">
+        <h2>Prompt tester</h2>
+        <label for="key">Gateway API key</label>
+        <input id="key" type="password" autocomplete="off" spellcheck="false" required>
+        <label for="prompt">Prompt</label>
+        <textarea id="prompt" maxlength="12000" required>Summarize the basics of organic garden care.</textarea>
+        <label class="opt"><input id="cache" type="checkbox" checked> Allow approximate caching for this prompt</label>
+        <button id="send" type="submit">Send prompt</button>
+        <button id="refresh" type="button" class="secondary">Refresh stats</button>
+      </form>
+      <div class="result">
+        <h2>Gateway response</h2>
+        <div class="details" aria-live="polite">
+          <span class="tag" id="cache-status">Cache —</span>
+          <span class="tag" id="provider">Provider —</span>
+          <span class="tag" id="redactions">Redactions —</span>
+          <span class="tag" id="latency">Latency —</span>
+        </div>
+        <pre id="output" role="status">Send a prompt to see the result here.</pre>
+      </div>
+    </section>
+    <footer><a href="/docs">API reference</a> · Never test with real credentials or personal data.</footer>
+  </main>
+</body>
+</html>

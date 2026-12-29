@@ -1,0 +1,186 @@
+{
+  "uid": "tokenshield",
+  "title": "TokenShield Gateway",
+  "editable": false,
+  "tags": [
+    "tokenshield"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Chat requests",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "tokenshield-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(tokenshield_requests_total) or vector(0)",
+          "legendFormat": "{{category}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Cache hits",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "tokenshield-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tokenshield_cache_hits_total",
+          "legendFormat": "{{category}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "PII redactions by category",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "tokenshield-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(category) (tokenshield_pii_redactions_total)",
+          "legendFormat": "{{category}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Provider failovers",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "tokenshield-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tokenshield_failovers_total",
+          "legendFormat": "{{category}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "P95 request latency by cache status",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "tokenshield-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum(rate(tokenshield_request_latency_seconds_bucket[5m])) by (le, cache))",
+          "legendFormat": "{{category}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Estimated cost avoided",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "tokenshield-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tokenshield_estimated_cost_saved_usd_total",
+          "legendFormat": "{{category}}"
+        }
+      ]
+    }
+  ]
+}

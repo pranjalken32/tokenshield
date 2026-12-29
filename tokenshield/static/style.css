@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #10151d; color: #edf3fc; }
+body { margin: 0; }
+.bar { display: flex; justify-content: space-between; align-items: center; padding: 1rem clamp(1rem, 6vw, 5rem); border-bottom: 1px solid #293343; }
+.brand { display: flex; align-items: center; gap: .6rem; color: #edf3fc; font-weight: 750; text-decoration: none; }
+.mark { display: grid; place-items: center; border-radius: .55rem; width: 2rem; height: 2rem; background: #90ebcb; color: #10271f; }
+main { max-width: 1180px; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem); }
+.intro p, article p, footer { color: #a9b8cd; }
+.intro .eyebrow { color: #90ebcb; letter-spacing: .13em; text-transform: uppercase; font-size: .76rem; }
+h1 { max-width: 28ch; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.08; margin: .3rem 0; }
+h2 { font-size: 1.14rem; margin: 0 0 1.1rem; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: .8rem; margin: 2rem 0 1rem; }
+article, form, .result { border: 1px solid #303d50; border-radius: .8rem; background: #18212d; padding: 1.1rem; }
+article p { margin: 0 0 .4rem; font-size: .86rem; }
+article strong { font-size: 1.65rem; }
+.workspace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+form > label:not(.opt) { display: block; margin: .65rem 0 .25rem; }
+input[type=password], textarea { display: block; width: 100%; padding: .7rem; border: 1px solid #485a73; border-radius: .45rem; background: #10151d; color: inherit; font: inherit; }
+textarea { min-height: 6rem; resize: vertical; }
+.opt { display: flex; align-items: center; gap: .4rem; margin: .9rem 0; font-size: .89rem; }
+button { font: inherit; font-weight: 650; color: #10271f; background: #90ebcb; border: solid 1px transparent; padding: .55rem .75rem; border-radius: .46rem; cursor: pointer; }
+button:disabled { opacity: .65; cursor: wait; }
+.secondary { color: #edf3fc; background: transparent; border-color: #485a73; }
+.details { display: flex; flex-wrap: wrap; gap: .45rem; }
+.tag { border-radius: 1rem; padding: .35rem .6rem; background: #253747; color: #c1e9ec; font-size: .76rem; white-space: nowrap; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; color: #d8e6f9; }
+footer { margin-top: 1.2rem; font-size: .85rem; }
+footer a { color: #90ebcb; }
+@media (max-width: 680px) { .workspace { grid-template-columns: 1fr; } }
