@@ -11,44 +11,56 @@
 <body>
   <header class="bar">
     <a href="/" class="brand"><span class="mark" aria-hidden="true">T</span> TokenShield</a>
-    <span class="tag" id="health">Checking gateway</span>
+    <span class="status" id="health" data-state="checking">Checking gateway</span>
   </header>
   <main>
     <div class="intro">
-      <p class="eyebrow">Gateway console</p>
       <h1>Control what goes to your AI providers.</h1>
       <p>Inspect cache behavior, privacy controls, and upstream routing from one place.</p>
     </div>
     <section class="kpis" aria-label="Gateway metrics">
-      <article><p>Requests</p><strong id="requests">—</strong></article>
-      <article><p>Cache hits</p><strong id="cache_hits">—</strong></article>
-      <article><p>Redactions</p><strong id="pii_redactions">—</strong></article>
-      <article><p>Failovers</p><strong id="failovers">—</strong></article>
-      <article><p>Injections blocked</p><strong id="injections_blocked">—</strong></article>
-      <article><p>Estimated savings</p><strong id="estimated_cost_saved_usd">—</strong></article>
+      <dl class="stats">
+        <div><dt>Requests</dt><dd id="requests">—</dd></div>
+        <div><dt>Cache hits</dt><dd id="cache_hits">—</dd></div>
+        <div><dt>Redactions</dt><dd id="pii_redactions">—</dd></div>
+        <div><dt>Failovers</dt><dd id="failovers">—</dd></div>
+        <div><dt>Injections blocked</dt><dd id="injections_blocked">—</dd></div>
+        <div><dt>Est. savings</dt><dd id="estimated_cost_saved_usd">—</dd></div>
+      </dl>
+      <p class="hint" id="stats-hint">Enter your gateway key to load live counters.</p>
     </section>
     <section class="workspace">
       <form id="tester">
         <h2>Prompt tester</h2>
         <label for="key">Gateway API key</label>
         <input id="key" type="password" autocomplete="off" spellcheck="false" required>
+        <div class="examples" role="group" aria-label="Try an example">
+          <button type="button" class="chip" data-example="cached">Cached answer</button>
+          <button type="button" class="chip" data-example="pii">PII redaction</button>
+          <button type="button" class="chip" data-example="injection">Injection attempt</button>
+          <button type="button" class="chip" data-example="complex">Complex prompt</button>
+        </div>
         <label for="prompt">Prompt</label>
         <textarea id="prompt" maxlength="12000" required>Summarize the basics of organic garden care.</textarea>
-        <label class="opt"><input id="cache" type="checkbox" checked> Allow approximate caching for this prompt</label>
-        <button id="send" type="submit">Send prompt</button>
-        <button id="refresh" type="button" class="secondary">Refresh stats</button>
-      </form>
-      <div class="result">
-        <h2>Gateway response</h2>
-        <div class="details" aria-live="polite">
-          <span class="tag" id="cache-status">Cache —</span>
-          <span class="tag" id="provider">Provider —</span>
-          <span class="tag" id="route">Route —</span>
-          <span class="tag" id="injection">Injection —</span>
-          <span class="tag" id="redactions">Redactions —</span>
-          <span class="tag" id="latency">Latency —</span>
+        <label class="opt"><input id="cache" type="checkbox" checked> Allow semantic caching</label>
+        <div class="actions">
+          <button id="send" type="submit">Send prompt</button>
+          <button id="refresh" type="button" class="secondary">Refresh stats</button>
         </div>
-        <pre id="output" role="status">Send a prompt to see the result here.</pre>
+      </form>
+      <div class="result" id="result-panel" aria-busy="false">
+        <h2>Gateway response</h2>
+        <dl class="details" aria-live="polite">
+          <div><dt>Cache</dt><dd id="cache-status">—</dd></div>
+          <div><dt>Provider</dt><dd id="provider">—</dd></div>
+          <div><dt>Route</dt><dd id="route">—</dd></div>
+          <div><dt>Complexity</dt><dd id="complexity">—</dd></div>
+          <div><dt>Injection score</dt><dd id="injection">—</dd></div>
+          <div><dt>Redactions</dt><dd id="redactions">—</dd></div>
+          <div><dt>Latency</dt><dd id="latency">—</dd></div>
+        </dl>
+        <div class="alert" id="alert" role="alert" hidden></div>
+        <pre id="output" role="status">Send a prompt to see the gateway's response and decisions here.</pre>
       </div>
     </section>
     <footer><a href="/docs">API reference</a> · Never test with real credentials or personal data.</footer>
