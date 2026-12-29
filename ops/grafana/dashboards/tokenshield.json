@@ -181,6 +181,50 @@
           "legendFormat": "{{category}}"
         }
       ]
+    },
+    {
+      "id": 7,
+      "title": "Routed upstream calls",
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 15
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "tokenshield-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(route) (tokenshield_routes_total)",
+          "legendFormat": "{{route}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Blocked injections by rule",
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 15
+      },
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "tokenshield-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(rule) (tokenshield_injection_blocked_total)",
+          "legendFormat": "{{rule}}"
+        }
+      ]
     }
   ]
 }
