@@ -19,10 +19,13 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .cache import SemanticCache
 from .config import Settings
+from .embeddings import Embedder
+from .firewall import injection_score
 from .models import ChatRequest, ProviderResult
 from .pii import redact
-from .providers import ProviderError, build_providers
+from .providers import ProviderError, build_cloud, build_providers
 from .ratelimit import Quotas
+from .router import complexity
 
 STATIC = Path(__file__).with_name("static")
 MAX_REQUEST_BYTES = 1024 * 1024
@@ -95,6 +98,18 @@ class Metrics:
             "Estimated avoided cost",
             registry=self.registry,
         )
+        self.injections = Metric(
+            "tokenshield_injection_blocked_total",
+            "Blocked prompt injections",
+            ["rule"],
+            registry=self.registry,
+        )
+        self.routes = Metric(
+            "tokenshield_routes_total",
+            "Routed upstream calls",
+            ["route"],
+            registry=self.registry,
+        )
 
     def stats(self) -> dict:
         values = {
@@ -104,6 +119,12 @@ class Metrics:
             if sample.name.endswith("_total")
         }
         hits = self.cache.collect()[0].samples[0].value
+        routes = {
+            sample.labels["route"]: int(sample.value)
+            for family in self.routes.collect()
+            for sample in family.samples
+            if sample.name.endswith("_total")
+        }
         redactions = sum(
             sample.value
             for metric in self.redactions.collect()
@@ -116,6 +137,8 @@ class Metrics:
             "cache_hits": int(hits),
             "pii_redactions": int(redactions),
             "failovers": int(self.failovers.collect()[0].samples[0].value),
+            "injections_blocked": values.get("blocked", 0),
+            "routes": routes,
             "estimated_cost_saved_usd": self.savings.collect()[0].samples[0].value,
         }
 
@@ -152,6 +175,10 @@ def create_app(
                 )
                 app.state.quota = Quotas(redis, config.namespace, config.rpm, config.token_budget)
                 app.state.providers = build_providers(config)
+                app.state.cloud = build_cloud(config)
+                app.state.embedder = (
+                    Embedder(str(config.ollama_url), config.embed_model) if config.embed_model else None
+                )
                 yield
         finally:
             if redis is not None:
@@ -243,6 +270,20 @@ def create_app(
             if limit:
                 outcome = limit
                 raise Rejected(429, limit)
+            injection = 0.0
+            injection_rules: list[str] = []
+            if state.config.firewall:
+                for message in chat.messages:
+                    if message.role != "user":
+                        continue
+                    score, matched = injection_score(message.content)
+                    injection = max(injection, score)
+                    injection_rules.extend(rule for rule in matched if rule not in injection_rules)
+            if injection >= state.config.firewall_threshold:
+                for rule in injection_rules:
+                    metrics.injections.labels(rule).inc()
+                outcome = "blocked"
+                raise Rejected(400, "prompt_injection_blocked")
             counts: Counter[str] = Counter()
             safe_messages = []
             for message in chat.messages:
@@ -260,11 +301,17 @@ def create_app(
                 and chat.messages[0].role == "user"
                 and len(chat.messages[0].content) <= 512
             )
+            cx = complexity(sanitized)
+            route = "cloud" if state.cloud and cx >= state.config.route_threshold else "local"
+            providers = (state.cloud, *state.providers) if route == "cloud" else state.providers
             prompt = safe_messages[0].content
+            vector = None
+            if cacheable and state.embedder is not None:
+                vector = await state.embedder.embed(state.client, prompt)
             cached = None
             if cacheable:
                 cache_status = "MISS"
-                cached = await state.cache.lookup(tenant, chat.model, chat.max_tokens, prompt)
+                cached = await state.cache.lookup(tenant, chat.model, chat.max_tokens, prompt, vector)
             attempts = 0
             if cached:
                 result, provider_name = cached
@@ -275,8 +322,9 @@ def create_app(
                         result.usage.total_tokens * state.config.estimated_cost_per_million / 1e6
                     )
             else:
+                metrics.routes.labels(route).inc()
                 result: ProviderResult | None = None
-                for index, provider in enumerate(state.providers):
+                for index, provider in enumerate(providers):
                     limit = await state.quota.reserve(tenant, sanitized.reserved_tokens)
                     if limit:
                         outcome = limit
@@ -295,7 +343,9 @@ def create_app(
                 if result is None:
                     raise Rejected(502, "upstream_unavailable")
                 if cacheable and attempts == 1 and not redact(result.choices[0].message.content)[1]:
-                    await state.cache.save(tenant, chat.model, chat.max_tokens, prompt, result, provider_name)
+                    await state.cache.save(
+                        tenant, chat.model, chat.max_tokens, prompt, result, provider_name, vector
+                    )
             outcome = "success"
             body = {
                 "id": "chatcmpl-" + uuid4().hex,
@@ -312,6 +362,9 @@ def create_app(
                     "Cache-Control": "no-store",
                     "X-TokenShield-Cache": cache_status,
                     "X-TokenShield-Provider": provider_name,
+                    "X-TokenShield-Route": route,
+                    "X-TokenShield-Complexity": f"{cx:.2f}",
+                    "X-TokenShield-Injection-Score": f"{injection:.2f}",
                     "X-TokenShield-Redactions": str(sum(counts.values())),
                     "X-TokenShield-Attempts": str(attempts),
                     "X-TokenShield-Latency-Ms": f"{(time.perf_counter() - start) * 1000:.2f}",

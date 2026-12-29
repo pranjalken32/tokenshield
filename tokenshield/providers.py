@@ -53,21 +53,22 @@ class Provider:
             raise ProviderError(retryable=False) from None
 
 
+def _provider(name: str, settings: Settings, mock_status: int | None = None) -> Provider:
+    if name == "mock":
+        return Provider(name, mock_delay_ms=settings.mock_delay_ms, mock_status=mock_status)
+    if name == "ollama":
+        return Provider(name, str(settings.ollama_url), settings.ollama_model)
+    key = settings.upstream_key.get_secret_value() if settings.upstream_key else None
+    return Provider(name, str(settings.upstream_url), settings.upstream_model, key)
+
+
 def build_providers(settings: Settings) -> tuple[Provider, ...]:
     names = [settings.primary, settings.secondary]
-    providers = []
-    for index, name in enumerate(n for n in names if n is not None):
-        if name == "mock":
-            providers.append(
-                Provider(
-                    name,
-                    mock_delay_ms=settings.mock_delay_ms,
-                    mock_status=settings.mock_primary_status if index == 0 else None,
-                )
-            )
-        elif name == "ollama":
-            providers.append(Provider(name, str(settings.ollama_url), settings.ollama_model))
-        else:
-            key = settings.upstream_key.get_secret_value() if settings.upstream_key else None
-            providers.append(Provider(name, str(settings.upstream_url), settings.upstream_model, key))
-    return tuple(providers)
+    return tuple(
+        _provider(name, settings, settings.mock_primary_status if index == 0 else None)
+        for index, name in enumerate(n for n in names if n is not None)
+    )
+
+
+def build_cloud(settings: Settings) -> Provider | None:
+    return _provider(settings.cloud, settings) if settings.cloud else None

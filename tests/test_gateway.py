@@ -71,9 +71,27 @@ def test_empty_and_oversized_bodies_are_rejected():
         assert large.json()["error"]["code"] == "request_too_large"
 
 
+EMBEDDINGS = {
+    "describe organic garden care basics": [1.0, 0.0, 0.0],
+    "describe organic garden basics care": [0.99, 0.14, 0.0],
+    "describe organic garden care basics without soil": [1.0, 0.0, 0.0],
+    "explain cloud infrastructure billing": [0.0, 1.0, 0.0],
+}
+
+
 def test_cache_hits_semantic_misses_and_tenant_isolation(storage):
-    config, (first, second) = client_settings(redis_url=storage)
-    with TestClient(create_app(config)) as client:
+    fail = {"on": False}
+
+    def upstream(request):
+        if fail["on"]:
+            return httpx.Response(500)
+        vector = EMBEDDINGS.get(json.loads(request.content)["input"].casefold())
+        if vector is None or not request.url.path.endswith("/embeddings"):
+            return httpx.Response(404)
+        return httpx.Response(200, json={"data": [{"embedding": vector, "index": 0}]})
+
+    config, (first, second) = client_settings(redis_url=storage, embed_model="test-embed")
+    with TestClient(create_app(config, httpx.MockTransport(upstream))) as client:
         for key, prompt, outcome, expected_usage in [
             (first, "Describe organic garden care basics", "MISS", 10),
             (first, "Describe organic garden basics care", "HIT", 0),
@@ -82,6 +100,15 @@ def test_cache_hits_semantic_misses_and_tenant_isolation(storage):
             (first, "Describe organic garden care basics without soil", "MISS", 10),
         ]:
             response = send(client, key, prompt)
+            assert response.status_code == 200
+            assert response.headers["X-TokenShield-Cache"] == outcome
+            assert response.json()["usage"]["total_tokens"] == expected_usage
+        fail["on"] = True
+        for prompt, outcome, expected_usage in [
+            ("Describe organic garden care basics", "HIT", 0),
+            ("Recommend balcony container plants", "MISS", 10),
+        ]:
+            response = send(client, first, prompt)
             assert response.status_code == 200
             assert response.headers["X-TokenShield-Cache"] == outcome
             assert response.json()["usage"]["total_tokens"] == expected_usage
