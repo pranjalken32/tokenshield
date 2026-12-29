@@ -46,7 +46,10 @@ async function stats() {
   if (!response.ok) throw new Error("Statistics unavailable (" + response.status + ").");
   const data = await response.json();
   for (const key of statsKeys) {
-    el(key).textContent = key === "estimated_cost_saved_usd" ? dollars.format(data[key]) : data[key];
+    const node = el(key);
+    node.textContent = key === "estimated_cost_saved_usd" ? dollars.format(data[key]) : data[key];
+    if (data[key] > 0) node.dataset.active = "";
+    else delete node.dataset.active;
   }
   el("stats-hint").hidden = true;
 }

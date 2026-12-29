@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="TokenShield self-hosted AI gateway console">
   <title>TokenShield | Gateway Console</title>
-  <link rel="stylesheet" href="/static/style.css?v=2">
-  <script src="/static/console.js?v=2" defer></script>
+  <link rel="stylesheet" href="/static/style.css?v=3">
+  <script src="/static/console.js?v=3" defer></script>
 </head>
 <body>
   <header class="bar">
@@ -20,12 +20,12 @@
     </div>
     <section class="kpis" aria-label="Gateway metrics">
       <dl class="stats">
-        <div><dt>Requests</dt><dd id="requests">—</dd></div>
-        <div><dt>Cache hits</dt><dd id="cache_hits">—</dd></div>
-        <div><dt>Redactions</dt><dd id="pii_redactions">—</dd></div>
-        <div><dt>Failovers</dt><dd id="failovers">—</dd></div>
-        <div><dt>Injections blocked</dt><dd id="injections_blocked">—</dd></div>
-        <div><dt>Est. savings</dt><dd id="estimated_cost_saved_usd">—</dd></div>
+        <div data-role="muted"><dt>Requests</dt><dd id="requests">—</dd></div>
+        <div data-role="cache"><dt>Cache hits</dt><dd id="cache_hits">—</dd></div>
+        <div data-role="privacy"><dt>Redactions</dt><dd id="pii_redactions">—</dd></div>
+        <div data-role="route"><dt>Failovers</dt><dd id="failovers">—</dd></div>
+        <div data-role="block"><dt>Injections blocked</dt><dd id="injections_blocked">—</dd></div>
+        <div data-role="cache"><dt>Est. savings</dt><dd id="estimated_cost_saved_usd">—</dd></div>
       </dl>
       <p class="hint" id="stats-hint">Enter your gateway key to load live counters.</p>
     </section>
@@ -35,10 +35,10 @@
         <label for="key">Gateway API key</label>
         <input id="key" type="password" autocomplete="off" spellcheck="false" required>
         <div class="examples" role="group" aria-label="Try an example">
-          <button type="button" class="chip" data-example="cached">Cached answer</button>
-          <button type="button" class="chip" data-example="pii">PII redaction</button>
-          <button type="button" class="chip" data-example="injection">Injection attempt</button>
-          <button type="button" class="chip" data-example="complex">Complex prompt</button>
+          <button type="button" class="chip" data-example="cached" data-role="cache">Cached answer</button>
+          <button type="button" class="chip" data-example="pii" data-role="privacy">PII redaction</button>
+          <button type="button" class="chip" data-example="injection" data-role="block">Injection attempt</button>
+          <button type="button" class="chip" data-example="complex" data-role="route">Complex prompt</button>
         </div>
         <label for="prompt">Prompt</label>
         <textarea id="prompt" maxlength="12000" required>Summarize the basics of organic garden care.</textarea>
