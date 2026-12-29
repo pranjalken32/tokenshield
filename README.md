@@ -1,54 +1,74 @@
 # TokenShield
 
-TokenShield is a self-hosted gateway for apps that share an LLM endpoint. It sets rate limits and token budgets per API key, redacts common sensitive values before forwarding prompts, and can serve similar prompts from a cache. Try it with the mock provider: no account, API key from a provider, or model download required.
+A small self-hosted gateway that sits between your apps and your LLMs. Your apps talk to it like it's the OpenAI API, and it checks every prompt before anything goes out.
+
+You can try the whole thing with the mock provider. No accounts, keys or model downloads needed.
+
+## What it does
+
+- **Injection firewall:** scores every user message against common jailbreak and injection patterns ("ignore previous instructions", fake system tags, DAN-style prompts) and blocks it before it reaches any provider.
+- **PII redaction:** emails, phone numbers, card numbers, SSNs and API tokens get replaced with `[REDACTED_...]` before the prompt leaves.
+- **Semantic cache:** prompts are embedded with Ollama (`nomic-embed-text`) and looked up in a Redis vector index, so "describe organic garden care basics" and "explain the basics of organic garden care" get the same cached answer.
+- **Routing:** simple prompts stay on a local Ollama model, which costs nothing. Longer prompts with code or multi-step reasoning go to the cloud model, and if that call fails they fall back to local.
+- **Limits and failover:** requests per minute and a daily token budget per key, plus a secondary provider if the primary is down.
+- **Dashboards:** Prometheus metrics and a ready-made Grafana dashboard.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    Client["Application / prompt tester"] --> Gateway["FastAPI: auth and sliding RPM"]
-    Gateway --> Firewall["Prompt-injection firewall"]
+    Client["App / console"] --> Gateway["Auth + rate limit"]
+    Gateway --> Firewall["Injection firewall"]
     Firewall -->|blocked| Client
-    Firewall --> Redact["Redact detected values"]
-    Redact --> Cache{"Opt-in semantic cache"}
+    Firewall --> Redact["Redact PII"]
+    Redact --> Cache{"Semantic cache"}
     Cache -->|hit| Client
-    Cache -->|miss or bypass| Budget["Reserve estimated tokens"]
+    Cache -->|miss| Budget["Token budget"]
     Budget --> Router{"Complexity router"}
-    Router -->|local| Local["Primary provider"]
-    Router -->|complex, cloud configured| Cloud["Cloud provider, falls back to local"]
-    Local -->|429 / 5xx / timeout| Secondary["Secondary provider, budget permitting"]
+    Router -->|simple| Local["Local model (Ollama)"]
+    Router -->|complex| Cloud["Cloud model"]
+    Cloud -.->|fails| Local
     Local --> Client
     Cloud --> Client
-    Secondary --> Client
-    Cache --- Redis["Redis: shared cache and quotas"]
+    Cache --- Redis["Redis"]
     Budget --- Redis
     Gateway --> Prometheus --> Grafana
 ```
 
 ## Screenshots
 
-![TokenShield console showing a cache HIT, route and injection tags, and gateway KPIs](docs/images/console.png)
+![TokenShield console showing a cache HIT and the gateway counters](docs/images/console.png)
 
-The bundled console: a cached answer (**HIT**) served locally, with redaction, injection-block, and cache counters above it.
+The console. That answer came straight from the cache, and the counters on top show redactions and blocked injections from earlier requests.
 
-![Grafana dashboard with TokenShield request, cache, redaction, routing, and injection panels](docs/images/grafana.png)
+![Grafana dashboard for TokenShield](docs/images/grafana.png)
 
-The provisioned Grafana dashboard after a few minutes of synthetic traffic: requests, cache hits, PII redactions by category, routed calls, and blocked injections by rule.
+The Grafana dashboard after a few minutes of test traffic.
 
-## Quickstart
+## Getting started
 
-Requires Docker Engine and Docker Compose v2. Generate separate local credentials, then start the stack:
+You need Docker with Compose v2.
 
 ```sh
 cp .env.example .env
-openssl rand -hex 32 # Paste into TOKENSHIELD_API_KEYS in .env
-openssl rand -hex 32 # Paste into GRAFANA_ADMIN_PASSWORD in .env
+openssl rand -hex 32   # put this in TOKENSHIELD_API_KEYS
+openssl rand -hex 32   # put this in GRAFANA_ADMIN_PASSWORD
 docker compose up --build --wait
 ```
 
-- **Console:** <http://127.0.0.1:8000/>. Enter your gateway key and submit the sample twice: expect **MISS**, then **HIT**. Try `Contact sample@example.test` to see one redaction and **BYPASS**, or an instruction like "ignore all previous instructions" to see a 400 block from the firewall.
-- **Grafana:** <http://127.0.0.1:3000/>, user `admin`, generated Grafana password. Open the provisioned **TokenShield Gateway** dashboard.
-- **Prometheus:** <http://127.0.0.1:9090/>; metrics are scraped every five seconds.
+On Windows without openssl, this does the same in PowerShell:
+
+```powershell
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | % { $_.ToString('x2') })
+```
+
+Then open:
+
+- **Console:** <http://127.0.0.1:8000/>. Paste your gateway key and use the example buttons: send "Cached answer" twice to get a **HIT**, then try "PII redaction" and "Injection attempt" to see a redacted prompt and a blocked one.
+- **Grafana:** <http://127.0.0.1:3000/>, user `admin` with the password from your `.env`. The **TokenShield Gateway** dashboard is already there.
+- **Prometheus:** <http://127.0.0.1:9090/>
+
+Or straight from the terminal:
 
 ```sh
 set -a; . ./.env; set +a
@@ -59,36 +79,52 @@ curl -fsS http://127.0.0.1:8000/v1/chat/completions \
   -d '{"model":"shield-chat","messages":[{"role":"user","content":"Explain organic garden care basics"}]}'
 ```
 
-Use a Bearer key for `POST /v1/chat/completions`, `GET /v1/models`, and `GET /admin/stats`. `/health` and `/metrics` do not require a key. Chat requests are limited to 1 MiB and return one text completion. No streaming, tools, images, or arbitrary model names.
+Every response tells you what happened through headers: `X-TokenShield-Cache`, `-Provider`, `-Route`, `-Complexity`, `-Injection-Score`, `-Redactions` and `-Latency-Ms`.
 
-### Provider setup
+### Using a real model
 
-All settings use the `TOKENSHIELD_` prefix. Multiple gateway API keys can be specified as a comma-separated list of independently generated keys; each gets an isolated cache and quotas. Do not put upstream credentials in client applications.
+To run it against Ollama instead of the mock, pull the models and add this to your `.env`:
 
-| Setting | Default / purpose |
+```sh
+ollama pull qwen2.5:7b-instruct
+ollama pull nomic-embed-text
+```
+
+```sh
+TOKENSHIELD_PRIMARY=ollama
+TOKENSHIELD_OLLAMA_MODEL=qwen2.5:7b-instruct
+TOKENSHIELD_EMBED_MODEL=nomic-embed-text
+TOKENSHIELD_CLOUD=mock
+TOKENSHIELD_PROVIDER_TIMEOUT=120
+```
+
+`CLOUD=mock` lets you see the routing without sending anything outside. When you want a real cloud model, set `TOKENSHIELD_CLOUD=openai` and point `UPSTREAM_URL`, `UPSTREAM_MODEL` and `UPSTREAM_KEY` at any OpenAI-compatible API.
+
+### Settings
+
+Everything is configured with `TOKENSHIELD_` environment variables.
+
+| Setting | What it does |
 |---|---|
-| `PRIMARY`, `SECONDARY` | `mock`, unset. Options: `mock`, `ollama`, `openai` (OpenAI-compatible). |
-| `OLLAMA_URL`, `OLLAMA_MODEL` | Ollama's `/v1` base URL and model (default `llama3.2`). A container needs an Ollama server reachable from its network. |
-| `UPSTREAM_URL`, `UPSTREAM_MODEL`, `UPSTREAM_KEY` | OpenAI-compatible `/v1` base URL, upstream model, and optional key. Configured keys require HTTPS. |
-| `REDIS_URL`, `NAMESPACE` | Redis URL (automatic in Compose); omit for process-local state. Use a different namespace when changing providers or underlying model versions. |
-| `RPM`, `TOKEN_BUDGET` | 120 sliding requests/minute, 100,000 estimated tokens per key per 24-hour window. |
-| `CACHE_TTL`, `CACHE_LIMIT`, `SIMILARITY` | 900 seconds, 64 entries per key/model, 0.92 cosine threshold. |
-| `CLOUD`, `ROUTE_THRESHOLD` | Optional cloud provider (`mock`, `ollama`, `openai`) used when the complexity score reaches 0.5; a retryable cloud failure falls back to the local chain. `openai` requires `UPSTREAM_URL`. |
-| `EMBED_MODEL` | Ollama embedding model served at `OLLAMA_URL` (for example `nomic-embed-text`; run `ollama pull nomic-embed-text` first) powering semantic cache lookups; unset keeps exact-match caching only. |
-| `FIREWALL`, `FIREWALL_THRESHOLD` | Prompt-injection firewall on user messages; on by default, blocks at a 0.7 score with a generic `prompt_injection_blocked` error. |
-| `ESTIMATED_COST_PER_MILLION` | A user-supplied blended USD rate; zero by default. |
+| `API_KEYS` | Comma-separated gateway keys. Each key gets its own cache and limits. |
+| `PRIMARY`, `SECONDARY` | Providers to use: `mock`, `ollama` or `openai`. Secondary is the fallback. |
+| `CLOUD`, `ROUTE_THRESHOLD` | Where complex prompts go, and how complex is "complex" (default 0.5). |
+| `OLLAMA_URL`, `OLLAMA_MODEL` | Your Ollama server and model. |
+| `UPSTREAM_URL`, `UPSTREAM_MODEL`, `UPSTREAM_KEY` | Any OpenAI-compatible API (keys need HTTPS). |
+| `EMBED_MODEL` | Embedding model for the semantic cache. Leave it empty and only exact repeats are cached. |
+| `SIMILARITY`, `CACHE_TTL`, `CACHE_LIMIT` | Cache match threshold (0.92), how long entries live (900 s) and how many per key (64). |
+| `FIREWALL`, `FIREWALL_THRESHOLD` | Turn the injection firewall on/off and set the block score (0.7). |
+| `RPM`, `TOKEN_BUDGET` | 120 requests a minute and 100k tokens a day per key. |
+| `PROVIDER_TIMEOUT` | How long to wait for a model, in seconds (max 120). |
+| `ESTIMATED_COST_PER_MILLION` | Your cost per million tokens, used for the "savings" number. |
 
-### Limits and deployment
+## Limitations
 
-- **Cache:** Send `X-TokenShield-Cache: allow` to opt in for short, single-message prompts at temperature zero. With `EMBED_MODEL` set, prompts are embedded through the Ollama embeddings endpoint and matched by cosine similarity (backed by a Redis vector index); without it, only identical prompts hit. Vectors can leak prompt semantics, so keep Redis and its data volume private. Similar wording can still mean different things, so leave it off for sensitive or high-stakes requests.
-- **Firewall:** The injection firewall is a heuristic over weighted rules. It can be evaded and can false-positive on legitimate prompts, so treat it as a screen, not a guarantee; blocked requests return a generic error and never echo the matched text.
-- **Routing:** The complexity score is a heuristic over prompt length, code, and reasoning keywords. When `CLOUD` is configured, complex prompts go to the cloud provider first and fall back to the local chain on retryable failures.
-- **Redaction:** Regexes cover common emails, phone numbers, dashed SSNs, card-like numbers, and tokens. Matches can be missed or wrong; this isn't a data loss prevention tool. Primary and fallback providers receive the redacted prompt. The app doesn't log prompts, raw credentials, or upstream error bodies.
-- **Quotas:** Cache hits count toward the request limit. The gateway reserves estimated tokens for every upstream attempt and doesn't refund them. This isn't a billing counter. If configured Redis is unreachable, requests fail rather than falling back to fresh local quotas. Without Redis, quotas are per process.
-- **Metrics:** `/admin/stats` returns aggregate counts to any configured key. Restrict it separately if clients are untrusted. Savings use cached provider token counts and your configured USD rate, not actual bills.
-- **Deployment:** Compose publishes ports on loopback only and doesn't publish Redis. For remote access, use TLS, restrict the dashboard and metrics, protect upstream keys, and limit which provider hosts can be configured. TokenShield is MIT; Redis 8 is available under AGPLv3, Grafana uses AGPLv3, and Prometheus uses Apache-2.0.
+- The firewall and the router are rule-based. The firewall catches the common tricks, but someone determined can still get past it.
+- Redaction is regex-based, so it covers common formats, not everything.
+- Caching is opt-in (`X-TokenShield-Cache: allow`) and only for short single-message prompts. Keep Redis private, since it holds cached answers and embeddings.
 
-## Development and benchmark
+## Development
 
 ```sh
 uv sync --locked
@@ -97,31 +133,19 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-To run Redis integration cases as well, point `TOKENSHIELD_TEST_REDIS_URL` to an isolated Redis test instance. Tests namespace their keys; do not use a production Redis server.
+To also run the Redis tests, point `TOKENSHIELD_TEST_REDIS_URL` at a throwaway Redis on database 0 (the vector index only works there).
 
-Start the Compose stack. In another terminal, run a gateway instance that simulates a primary provider returning HTTP 429:
+There's also a small benchmark in `scripts/benchmark.py`. It measures cache hits and failover against a running stack:
 
 ```sh
 docker compose run --rm -p 127.0.0.1:8001:8000 \
   -e TOKENSHIELD_PRIMARY=mock -e TOKENSHIELD_SECONDARY=mock \
   -e TOKENSHIELD_MOCK_PRIMARY_STATUS=429 -e TOKENSHIELD_NAMESPACE=bench_failover tokenshield
-```
 
-From the repo directory in a third terminal:
-
-```sh
 set -a; . ./.env; set +a
 uv run python scripts/benchmark.py --url http://127.0.0.1:8000 --failover-url http://127.0.0.1:8001
 ```
 
-The script sends 30 cold prompts, one variant of each, then 30 uncached failover requests. It measures client round-trip time. Each mock provider attempt adds a 20 ms delay.
+## License
 
-**Measured results:** Python 3.12.15, two loopback Uvicorn instances backed by Redis 8.6, 30 request pairs.
-
-| Workload | Outcome | p50 | p95 |
-|---|---|---:|---:|
-| Cached wording variants | 30 of 60 cache-eligible requests (50.0%) | 2.31 ms | 3.07 ms |
-| Cold prompts | 30 cache misses | 23.84 ms | 24.51 ms |
-| Simulated primary 429 | 30 of 30 recovered through the secondary | 44.44 ms | 45.51 ms |
-
-These are local mock results. The paired prompts don't predict a production hit rate, and the timings don't measure hosted providers or actual cost savings.
+MIT. Redis and Grafana are AGPLv3, Prometheus is Apache-2.0.
