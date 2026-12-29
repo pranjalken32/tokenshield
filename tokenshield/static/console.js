@@ -2,7 +2,7 @@
 
 const el = (id) => document.getElementById(id);
 const headers = () => ({ Authorization: "Bearer " + el("key").value });
-const statsKeys = ["requests", "cache_hits", "pii_redactions", "failovers", "estimated_cost_saved_usd"];
+const statsKeys = ["requests", "cache_hits", "pii_redactions", "failovers", "injections_blocked", "estimated_cost_saved_usd"];
 const dollars = new Intl.NumberFormat("en", { style: "currency", currency: "USD", maximumFractionDigits: 6 });
 
 async function stats() {
@@ -36,6 +36,9 @@ el("tester").addEventListener("submit", async (event) => {
     if (!response.ok) throw new Error(body.error.message + " (" + response.status + ").");
     el("cache-status").textContent = "Cache " + response.headers.get("X-TokenShield-Cache");
     el("provider").textContent = "Provider " + response.headers.get("X-TokenShield-Provider");
+    el("route").textContent = "Route " + response.headers.get("X-TokenShield-Route") +
+      " · " + response.headers.get("X-TokenShield-Complexity");
+    el("injection").textContent = "Injection " + response.headers.get("X-TokenShield-Injection-Score");
     el("redactions").textContent = "Redactions " + response.headers.get("X-TokenShield-Redactions");
     el("latency").textContent = "Latency " + response.headers.get("X-TokenShield-Latency-Ms") + " ms";
     el("output").textContent = body.choices[0].message.content;

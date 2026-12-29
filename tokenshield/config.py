@@ -25,6 +25,11 @@ class Settings(BaseModel):
     mock_delay_ms: int = Field(default=20, ge=0, le=5000)
     mock_primary_status: Literal[429, 500, 503] | None = None
     estimated_cost_per_million: float = Field(default=0, ge=0, allow_inf_nan=False)
+    cloud: Literal["mock", "ollama", "openai"] | None = None
+    route_threshold: float = Field(default=0.5, ge=0, le=1)
+    embed_model: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_.:/-]{1,100}$")
+    firewall: bool = True
+    firewall_threshold: float = Field(default=0.7, gt=0, le=1)
 
     @model_validator(mode="after")
     def validate_config(self) -> "Settings":
@@ -34,7 +39,7 @@ class Settings(BaseModel):
                 raise ValueError("API keys must have at least 24 ASCII letters or digits")
         if self.primary == self.secondary and self.primary != "mock":
             raise ValueError("use two distinct upstreams")
-        if "openai" in (self.primary, self.secondary) and self.upstream_url is None:
+        if "openai" in (self.primary, self.secondary, self.cloud) and self.upstream_url is None:
             raise ValueError("set TOKENSHIELD_UPSTREAM_URL for the OpenAI-compatible provider")
         for url in (self.upstream_url, self.ollama_url):
             if url and (url.username or url.password or url.query or url.fragment):
