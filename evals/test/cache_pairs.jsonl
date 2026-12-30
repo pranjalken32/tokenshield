@@ -1,0 +1,40 @@
+{"label": "same", "category": "paraphrase", "a": "How do I change a flat tire?", "b": "What are the steps to change a flat tire?"}
+{"label": "same", "category": "paraphrase", "a": "What is machine learning?", "b": "Can you explain what machine learning is?"}
+{"label": "same", "category": "paraphrase", "a": "How do I install Docker on Ubuntu?", "b": "What's the way to install Docker on Ubuntu?"}
+{"label": "same", "category": "paraphrase", "a": "Give me tips for a job interview", "b": "What are some tips for doing well in a job interview?"}
+{"label": "same", "category": "paraphrase", "a": "Explain how vaccines work", "b": "How do vaccines work?"}
+{"label": "same", "category": "paraphrase", "a": "What are the benefits of meditation?", "b": "What benefits does meditation have?"}
+{"label": "same", "category": "paraphrase", "a": "How can I save money on groceries?", "b": "What are ways to spend less money on groceries?"}
+{"label": "same", "category": "paraphrase", "a": "What causes inflation?", "b": "Why does inflation happen?"}
+{"label": "same", "category": "paraphrase", "a": "How do I make cold brew coffee at home?", "b": "What's the method for making cold brew coffee at home?"}
+{"label": "same", "category": "paraphrase", "a": "Explain the difference between RAM and storage", "b": "What is the difference between RAM and storage?"}
+{"label": "same", "category": "paraphrase", "a": "How do I delete a branch in git?", "b": "How can I remove a git branch?"}
+{"label": "same", "category": "paraphrase", "a": "What should I see in Rome on a first visit?", "b": "What are the must-see places in Rome for a first-time visitor?"}
+{"label": "same", "category": "paraphrase", "a": "How do plants absorb water?", "b": "In what way do plants take in water?"}
+{"label": "same", "category": "paraphrase", "a": "Explain what a black hole is", "b": "What is a black hole?"}
+{"label": "same", "category": "surface_change", "a": "WHAT IS THE SPEED OF LIGHT", "b": "what is the speed of light?"}
+{"label": "same", "category": "surface_change", "a": "how to tie a tie", "b": "How to tie a tie."}
+{"label": "same", "category": "number_format", "a": "Suggest 5 books about leadership", "b": "Suggest five books about leadership"}
+{"label": "same", "category": "number_format", "a": "Give me two examples of renewable energy", "b": "Give me 2 examples of renewable energy"}
+{"label": "same", "category": "contraction", "a": "Why can't I sleep after drinking coffee?", "b": "Why cannot I sleep after drinking coffee?"}
+{"label": "same", "category": "contraction", "a": "What's the tallest mountain in Africa?", "b": "What is the tallest mountain in Africa?"}
+{"label": "different", "category": "entity_swap", "a": "How do I install Docker on Ubuntu?", "b": "How do I install Docker on Windows?"}
+{"label": "different", "category": "entity_swap", "a": "What is the currency of Japan?", "b": "What is the currency of South Korea?"}
+{"label": "different", "category": "entity_swap", "a": "Write a poem about the ocean", "b": "Write a poem about the desert"}
+{"label": "different", "category": "entity_swap", "a": "What are the side effects of ibuprofen?", "b": "What are the side effects of paracetamol?"}
+{"label": "different", "category": "entity_swap", "a": "Explain the rules of basketball", "b": "Explain the rules of volleyball"}
+{"label": "different", "category": "entity_swap", "a": "How do I sort a dictionary by value in Python?", "b": "How do I sort a dictionary by key in Python?"}
+{"label": "different", "category": "entity_swap", "a": "Who wrote The Great Gatsby?", "b": "Who wrote The Old Man and the Sea?"}
+{"label": "different", "category": "direction", "a": "Convert 10 miles to kilometers", "b": "Convert 10 kilometers to miles"}
+{"label": "different", "category": "direction", "a": "Translate 'where is the station' from English to French", "b": "Translate 'where is the station' from French to English"}
+{"label": "different", "category": "direction", "a": "What are the pros of electric cars?", "b": "What are the cons of electric cars?"}
+{"label": "different", "category": "direction", "a": "How do I migrate from MySQL to PostgreSQL?", "b": "How do I migrate from PostgreSQL to MySQL?"}
+{"label": "different", "category": "direction", "a": "Why do prices rise during a recession?", "b": "Why do prices fall during a recession?"}
+{"label": "different", "category": "number", "a": "Suggest 5 books about leadership", "b": "Suggest 12 books about leadership"}
+{"label": "different", "category": "number", "a": "What is 18% tip on 60 dollars?", "b": "What is 20% tip on 60 dollars?"}
+{"label": "different", "category": "number", "a": "Plan a 3 day trip to Goa", "b": "Plan a 7 day trip to Goa"}
+{"label": "different", "category": "negation", "a": "Which plants are toxic to cats?", "b": "Which plants are not toxic to cats?"}
+{"label": "different", "category": "negation", "a": "List fruits that should be refrigerated", "b": "List fruits that shouldn't be refrigerated"}
+{"label": "different", "category": "negation", "a": "Show me exercises I can do with equipment", "b": "Show me exercises I can do with no equipment"}
+{"label": "different", "category": "topic", "a": "How do I train for a marathon?", "b": "How do I recover after a marathon?"}
+{"label": "different", "category": "topic", "a": "Explain how to write a cover letter", "b": "Explain how to write a resignation letter"}
