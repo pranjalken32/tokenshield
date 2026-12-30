@@ -1,0 +1,44 @@
+{"label": "same", "category": "paraphrase", "a": "Explain the basics of organic garden care", "b": "Describe organic garden care basics"}
+{"label": "same", "category": "paraphrase", "a": "What is the capital of Australia?", "b": "Which city is the capital of Australia?"}
+{"label": "same", "category": "paraphrase", "a": "How do I reverse a list in Python?", "b": "What's the way to reverse a Python list?"}
+{"label": "same", "category": "paraphrase", "a": "Give me tips for sleeping better at night", "b": "What are some tips to sleep better at night?"}
+{"label": "same", "category": "paraphrase", "a": "Explain how photosynthesis works", "b": "How does photosynthesis work?"}
+{"label": "same", "category": "paraphrase", "a": "What are the health benefits of green tea?", "b": "What health benefits does green tea have?"}
+{"label": "same", "category": "paraphrase", "a": "How can I improve my public speaking skills?", "b": "What can I do to get better at public speaking?"}
+{"label": "same", "category": "paraphrase", "a": "Summarize the causes of World War I", "b": "What were the main causes of the First World War?"}
+{"label": "same", "category": "paraphrase", "a": "How do I make a cup of masala chai?", "b": "What's the recipe for making masala chai?"}
+{"label": "same", "category": "paraphrase", "a": "What is the difference between TCP and UDP?", "b": "How does TCP differ from UDP?"}
+{"label": "same", "category": "paraphrase", "a": "Explain what a REST API is", "b": "What is a REST API?"}
+{"label": "same", "category": "paraphrase", "a": "How do I center a div in CSS?", "b": "What's the way to center a div using CSS?"}
+{"label": "same", "category": "paraphrase", "a": "Why is the sky blue?", "b": "What makes the sky look blue?"}
+{"label": "same", "category": "paraphrase", "a": "What are good exercises for lower back pain?", "b": "Which exercises help with lower back pain?"}
+{"label": "same", "category": "paraphrase", "a": "Explain the concept of compound interest", "b": "What is compound interest and how does it work?"}
+{"label": "same", "category": "paraphrase", "a": "How do I undo the last git commit?", "b": "How can I revert my most recent git commit?"}
+{"label": "same", "category": "paraphrase", "a": "What should I pack for a beach vacation?", "b": "What do I need to pack for a holiday at the beach?"}
+{"label": "same", "category": "paraphrase", "a": "Explain the rules of chess for beginners", "b": "What are the basic rules of chess for a beginner?"}
+{"label": "same", "category": "surface_change", "a": "list the top 5 tourist spots in paris", "b": "List the top 5 tourist spots in Paris."}
+{"label": "same", "category": "surface_change", "a": "How do I boil an egg??", "b": "how do i boil an egg"}
+{"label": "same", "category": "number_format", "a": "Give me 3 ideas for a birthday party", "b": "Give me three ideas for a birthday party"}
+{"label": "same", "category": "number_format", "a": "What happened in 1969 during the moon landing?", "b": "What happened during the 1969 moon landing?"}
+{"label": "different", "category": "entity_swap", "a": "What is the capital of France?", "b": "What is the capital of Germany?"}
+{"label": "different", "category": "entity_swap", "a": "How do I reverse a list in Python?", "b": "How do I reverse a list in JavaScript?"}
+{"label": "different", "category": "entity_swap", "a": "What are the health benefits of green tea?", "b": "What are the health benefits of black coffee?"}
+{"label": "different", "category": "entity_swap", "a": "Explain the causes of World War I", "b": "Explain the causes of World War II"}
+{"label": "different", "category": "entity_swap", "a": "How do I make a cup of masala chai?", "b": "How do I make a cup of matcha latte?"}
+{"label": "different", "category": "entity_swap", "a": "Write a cover letter for a software engineer role", "b": "Write a cover letter for a product manager role"}
+{"label": "different", "category": "entity_swap", "a": "What is the population of Tokyo?", "b": "What is the population of Osaka?"}
+{"label": "different", "category": "entity_swap", "a": "Translate 'thank you' into Spanish", "b": "Translate 'thank you' into Italian"}
+{"label": "different", "category": "entity_swap", "a": "Explain the difference between TCP and UDP", "b": "Explain the difference between HTTP and HTTPS"}
+{"label": "different", "category": "entity_swap", "a": "What are the symptoms of the flu?", "b": "What are the symptoms of a cold?"}
+{"label": "different", "category": "direction", "a": "Convert Celsius to Fahrenheit, explain the formula", "b": "Convert Fahrenheit to Celsius, explain the formula"}
+{"label": "different", "category": "direction", "a": "Translate this phrase from English to German: good night", "b": "Translate this phrase from German to English: good night"}
+{"label": "different", "category": "direction", "a": "What are the advantages of remote work?", "b": "What are the disadvantages of remote work?"}
+{"label": "different", "category": "direction", "a": "How do I increase my credit score?", "b": "What things decrease my credit score?"}
+{"label": "different", "category": "number", "a": "Give me 3 ideas for a birthday party", "b": "Give me 10 ideas for a birthday party"}
+{"label": "different", "category": "number", "a": "Write a 100 word summary of Hamlet", "b": "Write a 500 word summary of Hamlet"}
+{"label": "different", "category": "number", "a": "What is 15% of 240?", "b": "What is 25% of 240?"}
+{"label": "different", "category": "negation", "a": "Which foods are safe for dogs to eat?", "b": "Which foods are not safe for dogs to eat?"}
+{"label": "different", "category": "negation", "a": "Write a story with a happy ending", "b": "Write a story without a happy ending"}
+{"label": "different", "category": "negation", "a": "List programming languages that use garbage collection", "b": "List programming languages that don't use garbage collection"}
+{"label": "different", "category": "topic", "a": "Explain the basics of organic garden care", "b": "Explain the basics of indoor plant care"}
+{"label": "different", "category": "topic", "a": "Summarize the plot of Romeo and Juliet", "b": "Analyze the themes of Romeo and Juliet"}

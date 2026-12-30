@@ -17,7 +17,31 @@ from redis.exceptions import ResponseError
 from .models import ProviderResult
 
 _WORD = re.compile(r"\w+")
-_SAFETY_WORD = re.compile(r"\d|^(?:no|not|never|without|don't|cannot|except)$", re.I)
+_SAFETY_WORD = re.compile(r"\d|^(?:no|not|never|without|except|none|nobody|nothing|neither|nor)$")
+_NUMBERS = {
+    word: str(value)
+    for value, word in enumerate(
+        "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+        "fifteen sixteen seventeen eighteen nineteen twenty".split()
+    )
+}
+_DIRECTION = re.compile(r"\bfrom (\w+) (?:to|into) (\w+)")
+_CONVERSION = re.compile(r"^\W*(?:please )?(?:convert|translate|change|turn)\b")
+_CONVERSION_PAIR = re.compile(r"(\w+) (?:to|into) (\w+)")
+
+
+def _canonical(prompt: str) -> str:
+    text = prompt.casefold().replace("\u2019", "'")
+    text = re.sub(r"\bcan't\b|\bcannot\b", "can not", text)
+    text = re.sub(r"\bwon't\b", "will not", text)
+    return re.sub(r"n't\b", " not", text)
+
+
+def _directions(text: str) -> list[str]:
+    pairs = _DIRECTION.findall(text)
+    if _CONVERSION.search(text):
+        pairs += _CONVERSION_PAIR.findall(text)
+    return sorted({f"{left}>{right}" for left, right in pairs})
 
 
 def cosine(left: list[float], right: list[float]) -> float:
@@ -30,11 +54,11 @@ def _pack(vector: list[float]) -> bytes:
 
 
 def _signature(prompt: str) -> tuple[str, str, int]:
-    words = _WORD.findall(prompt.casefold())
+    text = _canonical(prompt)
+    words = [_NUMBERS.get(word, word) for word in _WORD.findall(text)]
     digest = hashlib.sha256(prompt.encode()).hexdigest()
-    guard = hashlib.sha256(
-        "\x00".join(sorted(word for word in words if _SAFETY_WORD.search(word))).encode()
-    ).hexdigest()[:16]
+    safety = sorted(word for word in words if _SAFETY_WORD.search(word))
+    guard = hashlib.sha256("\x00".join(safety + ["\x01"] + _directions(text)).encode()).hexdigest()[:16]
     return digest, guard, len(words)
 
 

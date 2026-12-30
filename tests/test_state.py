@@ -1,6 +1,8 @@
 import asyncio
 
-from tokenshield.cache import SemanticCache
+import pytest
+
+from tokenshield.cache import SemanticCache, _signature
 from tokenshield.models import ProviderResult
 from tokenshield.ratelimit import Quotas
 
@@ -46,3 +48,26 @@ def test_memory_sliding_window_and_budget_expiry():
         assert await quota.reserve("tenant", 100) is None
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "equal"),
+    [
+        ("Why can't I sleep after coffee?", "Why cannot I sleep after coffee?", True),
+        ("Give me 3 ideas for a party", "Give me three ideas for a party", True),
+        ("Explain the basics of organic garden care", "Describe organic garden care basics", True),
+        (
+            "List languages that use garbage collection",
+            "List languages that don't use garbage collection",
+            False,
+        ),
+        ("Convert Celsius to Fahrenheit", "Convert Fahrenheit to Celsius", False),
+        (
+            "How do I migrate from MySQL to PostgreSQL?",
+            "How do I migrate from PostgreSQL to MySQL?",
+            False,
+        ),
+    ],
+)
+def test_cache_guard_normalization(first, second, equal):
+    assert (_signature(first)[1] == _signature(second)[1]) is equal
